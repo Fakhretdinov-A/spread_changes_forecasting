@@ -1,0 +1,62 @@
+run_prefix: train
+artifacts_root: artifacts
+expected_bar_minutes: 1
+dataset_path: data_collecting/runtime/final/model_dataset_multiquarter_1min.csv
+selected_spread: log_close_spread
+selected_spread_config_path: null
+horizons: [1]
+split:
+  train:
+    start: "2025-08-30T00:00:00Z"
+    end: "2025-08-31T23:45:00Z"
+  test:
+    start: "2025-09-01T00:00:00Z"
+    end: "2025-09-01T23:45:00Z"
+  purge_bars: 10
+contract_policy:
+  mode: nearest_expiry
+  prefer_nonexpired: true
+features:
+  include_groups:
+    - spread_history
+    - rolling_statistics
+    - price_returns
+    - price_ohlc_structure
+    - volume_trade_activity
+    - derivatives_funding_maturity
+    - regime_technical_flags
+  lags: [1, 5, 15, 30, 60, 120, 240, 480, 960, 1440]
+  rolling_windows: [15, 60, 240, 480, 1440]
+  spread_change_windows: [1, 5, 15, 60]
+  price_return_windows: [1, 5, 15, 60]
+save_predictions: true
+
+models:
+  - name: xgboost_no_valid
+    model_type: xgboost
+    enabled: true
+    params:
+      model__random_state: 42
+      model__n_jobs: -1
+
+  - name: lstm_no_valid
+    model_type: lstm
+    enabled: true
+    params:
+      lookback: 96
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.2
+      dense_hidden: 64
+      batch_size: 256
+      lr: 0.0005
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      early_stopping: false
+      clip_grad_norm: 1.0
+      seed: 42

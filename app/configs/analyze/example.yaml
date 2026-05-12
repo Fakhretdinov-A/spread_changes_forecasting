@@ -1,0 +1,19 @@
+run_prefix: analyze
+artifacts_root: artifacts
+expected_bar_minutes: 15
+dataset_path: data_collecting/runtime/final/model_dataset_multiquarter_1min_shorten.csv
+spread_candidates:
+  - abs_close_spread
+  - log_close_spread
+  - basis_vs_index
+  - basis_vs_qtr
+horizons: [1, 5, 10]
+contract_policy:
+  mode: latest_available
+  prefer_nonexpired: true
+stationarity:
+  enabled: true
+  ljung_box_lags: [12, 48]
+auto_launch_streamlit: false
+streamlit_host: 127.0.0.1
+streamlit_port: 8501

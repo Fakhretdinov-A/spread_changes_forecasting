@@ -1,0 +1,79 @@
+run_prefix: train
+artifacts_root: artifacts
+expected_bar_minutes: 1
+dataset_path: data_collecting/runtime/final/model_dataset_multiquarter_1min.csv
+selected_spread: log_close_spread
+selected_spread_config_path: null
+horizons: [1]
+split:
+  train_frac: 0.7
+  valid_frac: 0.15
+  purge_bars: 10
+contract_policy:
+  mode: latest_available
+  prefer_nonexpired: true
+features:
+  include_groups:
+    - spread_history
+    - rolling_statistics
+    - price_returns
+    - price_ohlc_structure
+    - volume_trade_activity
+    - derivatives_funding_maturity
+    - regime_technical_flags
+  lags: [1, 5, 15, 30, 60, 120, 240, 480, 960, 1440]
+  rolling_windows: [15, 60, 240, 480, 1440]
+  spread_change_windows: [1, 5, 15, 60]
+  price_return_windows: [1, 5, 15, 60]
+save_predictions: true
+
+models:
+  - name: zero_change_baseline
+    model_type: zero_change
+    enabled: true
+    params: {}
+
+  - name: last_change_baseline
+    model_type: last_change
+    enabled: true
+    params: {}
+
+  - name: ridge_baseline
+    model_type: ridge
+    enabled: true
+    params: {}
+
+  - name: lasso_baseline
+    model_type: lasso
+    enabled: true
+    params: {}
+
+  - name: elastic_net_baseline
+    model_type: elastic_net
+    enabled: true
+    params: {}
+
+  - name: hist_gbrt_baseline
+    model_type: hist_gbrt
+    enabled: true
+    params: {}
+
+  - name: random_forest_baseline
+    model_type: random_forest
+    enabled: true
+    params: {}
+
+  - name: mlp_baseline
+    model_type: mlp
+    enabled: true
+    params: {}
+
+  - name: xgboost_baseline
+    model_type: xgboost
+    enabled: true
+    params: {}
+
+  - name: lightgbm_baseline
+    model_type: lightgbm
+    enabled: true
+    params: {}

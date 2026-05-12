@@ -1,0 +1,57 @@
+run_prefix: train
+artifacts_root: artifacts
+expected_bar_minutes: 15
+dataset_path: ../data_collecting/binance_btc_multiquarter/final/model_dataset_multiquarter.csv
+selected_spread: log_close_spread
+selected_spread_config_path: null
+horizons: [1]
+split:
+  train:
+    start: "2022-10-01T00:00:00Z"
+    end: "2022-10-14T23:59:00Z"
+  valid:
+    start: "2022-10-15T00:00:00Z"
+    end: "2022-10-17T23:59:00Z"
+  test:
+    start: "2022-10-18T00:00:00Z"
+    end: "2022-10-21T23:59:00Z"
+  purge_bars: 5
+contract_policy:
+  mode: latest_available
+  prefer_nonexpired: true
+features:
+  include_groups:
+    - spread_history
+    - rolling_statistics
+    - price_returns
+    - price_ohlc_structure
+    - volume_trade_activity
+    - derivatives_funding_maturity
+    - regime_technical_flags
+  lags: [1, 2, 4, 8, 16]
+  rolling_windows: [4, 16, 32]
+  spread_change_windows: [1, 4]
+  price_return_windows: [1, 4]
+save_predictions: true
+models:
+  - name: ridge_smoke
+    model_type: ridge
+    enabled: true
+    params:
+      model__alpha: 1.0
+    optuna:
+      enabled: false
+
+  - name: lstm_smoke
+    model_type: lstm
+    enabled: true
+    params:
+      lookback: 32
+      hidden_size: 32
+      num_layers: 1
+      dropout: 0.1
+      dense_hidden: 32
+      batch_size: 512
+      lr: 0.001
+      max_epochs: 1
+      patience: 1

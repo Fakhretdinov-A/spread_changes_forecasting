@@ -1,0 +1,406 @@
+run_prefix: train
+artifacts_root: artifacts
+expected_bar_minutes: 1
+dataset_path: data_collecting/runtime/final/model_dataset_multiquarter_1min.csv
+selected_spread: log_close_spread
+selected_spread_config_path: null
+horizons: [1]
+split:
+  train_frac: 0.7
+  valid_frac: 0.15
+  purge_bars: 10
+contract_policy:
+  mode: latest_available
+  prefer_nonexpired: true
+features:
+  include_groups:
+    - spread_history
+    - rolling_statistics
+    - price_returns
+    - price_ohlc_structure
+    - volume_trade_activity
+    - derivatives_funding_maturity
+    - regime_technical_flags
+  lags: [1, 5, 15, 30, 60, 120, 240, 480, 960, 1440]
+  rolling_windows: [15, 60, 240, 480, 1440]
+  spread_change_windows: [1, 5, 15, 60]
+  price_return_windows: [1, 5, 15, 60]
+save_predictions: true
+
+models:
+  # =========================
+  # Strong classical baselines
+  # =========================
+  - name: lightgbm_best_baseline
+    model_type: lightgbm
+    enabled: true
+    params: {}
+
+  - name: xgboost_best_baseline
+    model_type: xgboost
+    enabled: true
+    params: {}
+
+  - name: random_forest_best_baseline
+    model_type: random_forest
+    enabled: true
+    params: {}
+
+  - name: ridge_best_linear
+    model_type: ridge
+    enabled: true
+    params: {}
+
+  # =========================
+  # LSTM tests (3)
+  # =========================
+  - name: lstm_test_001_bi_huber
+    model_type: lstm
+    enabled: true
+    params:
+      lookback: 128
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.3
+      dense_hidden: 64
+      bidirectional: true
+      batch_size: 128
+      lr: 0.001
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: lstm_test_002_bi_mse
+    model_type: lstm
+    enabled: true
+    params:
+      lookback: 64
+      hidden_size: 192
+      num_layers: 2
+      dropout: 0.2
+      dense_hidden: 128
+      bidirectional: true
+      batch_size: 128
+      lr: 0.0007
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: lstm_test_003_long_huber
+    model_type: lstm
+    enabled: true
+    params:
+      lookback: 96
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.2
+      dense_hidden: 64
+      bidirectional: false
+      batch_size: 256
+      lr: 0.0005
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  # =========================
+  # GRU tests (3)
+  # =========================
+  - name: gru_test_001_best_like
+    model_type: gru
+    enabled: true
+    params:
+      lookback: 128
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.3
+      dense_hidden: 64
+      bidirectional: true
+      batch_size: 128
+      lr: 0.001
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: gru_test_002_wide_bi
+    model_type: gru
+    enabled: true
+    params:
+      lookback: 64
+      hidden_size: 192
+      num_layers: 2
+      dropout: 0.2
+      dense_hidden: 128
+      bidirectional: true
+      batch_size: 128
+      lr: 0.001
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: gru_test_003_deep_huber
+    model_type: gru
+    enabled: true
+    params:
+      lookback: 128
+      hidden_size: 192
+      num_layers: 3
+      dropout: 0.3
+      dense_hidden: 128
+      bidirectional: false
+      batch_size: 256
+      lr: 0.001
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  # =========================
+  # LSTM + Attention tests (3)
+  # =========================
+  - name: lstm_attention_test_001_best_rmse
+    model_type: lstm_attention
+    enabled: true
+    params:
+      lookback: 64
+      hidden_size: 128
+      num_layers: 2
+      dropout: 0.3
+      dense_hidden: 64
+      bidirectional: false
+      batch_size: 128
+      lr: 0.0005
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: lstm_attention_test_002_best_directional
+    model_type: lstm_attention
+    enabled: true
+    params:
+      lookback: 96
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.2
+      dense_hidden: 64
+      bidirectional: true
+      batch_size: 256
+      lr: 0.0005
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: lstm_attention_test_003_deep_regularized
+    model_type: lstm_attention
+    enabled: true
+    params:
+      lookback: 96
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.3
+      dense_hidden: 128
+      bidirectional: false
+      batch_size: 256
+      lr: 0.0003
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 28
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  # =========================
+  # LSTM + Decomposition tests (3)
+  # =========================
+  - name: lstm_decomp_test_001_best_rmse
+    model_type: lstm_decomposition
+    enabled: true
+    params:
+      lookback: 64
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.3
+      dense_hidden: 64
+      bidirectional: false
+      decomposition_kernel_sizes: [5, 15, 31]
+      batch_size: 128
+      lr: 0.0003
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 30
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: lstm_decomp_test_002_huber
+    model_type: lstm_decomposition
+    enabled: true
+    params:
+      lookback: 128
+      hidden_size: 128
+      num_layers: 3
+      dropout: 0.2
+      dense_hidden: 64
+      bidirectional: false
+      decomposition_kernel_sizes: [5, 15, 31]
+      batch_size: 128
+      lr: 0.0003
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 30
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: lstm_decomp_test_003_alt_kernels
+    model_type: lstm_decomposition
+    enabled: true
+    params:
+      lookback: 128
+      hidden_size: 192
+      num_layers: 2
+      dropout: 0.3
+      dense_hidden: 64
+      bidirectional: false
+      decomposition_kernel_sizes: [7, 21, 41]
+      batch_size: 128
+      lr: 0.0005
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 30
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  # =========================
+  # Transformer tests (3)
+  # =========================
+  - name: transformer_test_001_best_directional
+    model_type: transformer
+    enabled: true
+    params:
+      lookback: 64
+      hidden_size: 64
+      num_layers: 4
+      dropout: 0.1
+      dense_hidden: 128
+      d_model: 128
+      nhead: 4
+      dim_feedforward: 384
+      batch_size: 128
+      lr: 0.0006
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: huber
+      target_scaling: standard
+      max_epochs: 30
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: transformer_test_002_best_rmse
+    model_type: transformer
+    enabled: true
+    params:
+      lookback: 96
+      hidden_size: 64
+      num_layers: 3
+      dropout: 0.2
+      dense_hidden: 128
+      d_model: 128
+      nhead: 8
+      dim_feedforward: 384
+      batch_size: 256
+      lr: 0.0004
+      weight_decay: 0.0001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 30
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42
+
+  - name: transformer_test_003_wider_ffn
+    model_type: transformer
+    enabled: true
+    params:
+      lookback: 96
+      hidden_size: 64
+      num_layers: 4
+      dropout: 0.2
+      dense_hidden: 128
+      d_model: 128
+      nhead: 4
+      dim_feedforward: 512
+      batch_size: 128
+      lr: 0.0004
+      weight_decay: 0.00001
+      optimizer: adamw
+      scheduler: plateau
+      loss: mse
+      target_scaling: standard
+      max_epochs: 30
+      patience: 8
+      clip_grad_norm: 1.0
+      seed: 42

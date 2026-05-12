@@ -1,0 +1,26 @@
+run_prefix: collect
+artifacts_root: artifacts
+expected_bar_minutes: 1
+output_raw_dir: data_collecting/runtime/raw
+output_merged_path: data_collecting/runtime/final/model_dataset_multiquarter_1min.csv
+start_utc: "2025-08-01T00:00:00Z"
+end_utc: "2026-05-08T23:59:00Z"
+interval: 1m
+assets:
+  - base_asset: ETH
+    perp_symbol: ETHUSDT
+    quarterly_symbols:
+      - ETHUSDT_250926
+      - ETHUSDT_251226
+      - ETHUSDT_260327
+      - ETHUSDT_260626
+binance:
+  base_url: https://fapi.binance.com
+  timeout_seconds: 30
+  max_retries: 3
+include_mark_prices: true
+include_funding: true
+include_index: true
+contract_policy:
+  mode: nearest_expiry
+  prefer_nonexpired: true
